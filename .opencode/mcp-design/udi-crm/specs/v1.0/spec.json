@@ -1,0 +1,11 @@
+{
+  "component": "udi-crm",
+  "version": "v1.0",
+  "created": "2026-07-20T11:33:00.639860",
+  "purpose": "",
+  "interfaces": [],
+  "dependencies": [],
+  "constraints": [],
+  "owasp_relevant": [],
+  "status": "draft"
+}

@@ -1,0 +1,45 @@
+{
+  "component": "udi-crm",
+  "created": "2026-07-20T11:33:33.794444",
+  "deliverables": [
+    "Monorepo con pnpm workspaces + Turborepo",
+    "NestJS API scaffold con Clean Architecture",
+    "Next.js web scaffold",
+    "Prisma schema + PostgreSQL migrations",
+    "Docker Compose (Postgres + Redis + API + Web)",
+    "Swagger/OpenAPI docs",
+    "JWT auth con refresh tokens rotativos",
+    "Password recovery",
+    "2FA opcional",
+    "RBAC con 4 roles y permisos m\u00f3dulo+acci\u00f3n",
+    "Auditor\u00eda de eventos de autenticaci\u00f3n y denegaciones",
+    "Tests de auth y RBAC"
+  ],
+  "acceptance_criteria": [
+    "API y web se levantan con Docker Compose",
+    "Swagger accesible en /api/docs",
+    "Registro, login, refresh token, logout funcionales",
+    "Password recovery via email funciona",
+    "2FA configurable por usuario",
+    "Roles Admin/Director/Supervisor/Advisor existen",
+    "Seed de matriz de permisos ejecutable",
+    "PermissionsGuard deniega acceso sin permiso",
+    "OwnershipScope limita advisors a sus oportunidades",
+    "AuditLog registra cada evento de auth y denegaci\u00f3n",
+    "Tests unitarios y e2e pasan"
+  ],
+  "out_of_scope": [
+    "Academic catalog (Slice 3)",
+    "Contacts/Opportunities (Slice 4)",
+    "Activity timeline (Slice 5)",
+    "Agenda (Slice 6)",
+    "Automation rules (Slice 7)",
+    "Campaigns (Slice 8)",
+    "Dashboards (Slice 9)",
+    "Documents/Notifications (Slice 10)"
+  ],
+  "stakeholder_approvers": [],
+  "estimated_effort": "",
+  "risks": [],
+  "status": "draft"
+}

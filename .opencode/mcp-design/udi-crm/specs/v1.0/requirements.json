@@ -1,0 +1,227 @@
+{
+  "component": "udi-crm",
+  "created": "2026-07-20T11:33:23.294042",
+  "pain_points": [
+    {
+      "area": "Lead management",
+      "pain": "No hay separaci\u00f3n entre la persona (Contacto) y su inter\u00e9s comercial (Oportunidad) \u2014 un contacto con inter\u00e9s en 2 programas requiere crear duplicados",
+      "impact": "Datos sucios, esfuerzo manual de dedup"
+    },
+    {
+      "area": "Pipeline",
+      "pain": "El pipeline de stages es fijo y no se puede adaptar al flujo de ventas de la instituci\u00f3n",
+      "impact": "Procesos r\u00edgidos que no reflejan la realidad"
+    },
+    {
+      "area": "Asignaci\u00f3n de leads",
+      "pain": "La asignaci\u00f3n de leads a asesores es manual o injusta \u2014 no hay round-robin autom\u00e1tico",
+      "impact": "Distribuci\u00f3n desigual de carga, leads sin atender"
+    },
+    {
+      "area": "Seguimiento",
+      "pain": "No hay trazabilidad de las actividades sobre un lead (llamadas, emails, reuniones)",
+      "impact": "P\u00e9rdida de contexto, mala experiencia del prospecto"
+    },
+    {
+      "area": "Reportes",
+      "pain": "Los reportes de conversi\u00f3n y desempe\u00f1o de asesores se hacen manualmente en Excel",
+      "impact": "Sin visibilidad en tiempo real, decisiones tard\u00edas"
+    },
+    {
+      "area": "Notificaciones",
+      "pain": "No hay recordatorios autom\u00e1ticos de seguimiento ni alertas de inactividad",
+      "impact": "Leads se enfr\u00edan, oportunidades perdidas"
+    }
+  ],
+  "functional_requirements": [
+    {
+      "id": "FR1",
+      "description": "El sistema debe permitir gestionar un cat\u00e1logo acad\u00e9mico con Facultades, Programas y Cohorts/Convocatorias"
+    },
+    {
+      "id": "FR2",
+      "description": "El sistema debe gestionar Contactos como entidad \u00fanica deduplicada (por documento o email)"
+    },
+    {
+      "id": "FR3",
+      "description": "El sistema debe gestionar Oportunidades comerciales vinculadas a un Contacto y un Programa"
+    },
+    {
+      "id": "FR4",
+      "description": "El pipeline de stages debe ser configurable por el admin (renombrar, reordenar, desactivar stages no terminales)"
+    },
+    {
+      "id": "FR5",
+      "description": "Los stages terminales (Enrolled, Not Interested, Lost) son fijos y no pueden perder su significado terminal"
+    },
+    {
+      "id": "FR6",
+      "description": "La asignaci\u00f3n de Oportunidades a asesores debe usar round-robin cuando hay m\u00faltiples owners en un programa"
+    },
+    {
+      "id": "FR7",
+      "description": "Supervisores y roles superiores pueden reasignar manualmente cualquier Oportunidad"
+    },
+    {
+      "id": "FR8",
+      "description": "Cada Oportunidad debe tener un timeline de actividades append-only (llamadas, emails, WhatsApp, reuniones, notas, cambios de stage)"
+    },
+    {
+      "id": "FR9",
+      "description": "El sistema debe proveer autenticaci\u00f3n JWT con refresh tokens rotativos"
+    },
+    {
+      "id": "FR10",
+      "description": "El sistema debe tener RBAC con 4 roles: Admin, Director, Supervisor, Advisor"
+    },
+    {
+      "id": "FR11",
+      "description": "Los Advisors solo deben ver sus propias Oportunidades (row-level security)"
+    },
+    {
+      "id": "FR12",
+      "description": "El sistema debe auditar cada mutaci\u00f3n y denegaci\u00f3n de permiso"
+    },
+    {
+      "id": "FR13",
+      "description": "El sistema debe tener un calendario/agenda con vistas d\u00eda/semana/mes"
+    },
+    {
+      "id": "FR14",
+      "description": "El sistema debe soportar reglas de automatizaci\u00f3n configurables (recordatorios, alertas de inactividad, creaci\u00f3n autom\u00e1tica de tareas)"
+    },
+    {
+      "id": "FR15",
+      "description": "El sistema debe gestionar Campa\u00f1as con atribuci\u00f3n de leads y costos"
+    },
+    {
+      "id": "FR16",
+      "description": "El sistema debe generar dashboards ejecutivos y personales con m\u00e9tricas de conversi\u00f3n, ranking de asesores y cumplimiento de metas"
+    },
+    {
+      "id": "FR17",
+      "description": "Los reportes deben exportarse a PDF, Excel y CSV"
+    },
+    {
+      "id": "FR18",
+      "description": "El sistema debe gestionar documentos por Oportunidad con clasificaci\u00f3n por tipo"
+    },
+    {
+      "id": "FR19",
+      "description": "El sistema debe tener un centro de notificaciones multicanal (in-app + email en v1)"
+    },
+    {
+      "id": "FR20",
+      "description": "La inscripci\u00f3n (enrollment) es una acci\u00f3n manual del asesor sin precondiciones autom\u00e1ticas"
+    }
+  ],
+  "non_functional_requirements": [
+    {
+      "id": "NFR1",
+      "description": "No se permite hard-delete de ning\u00fan registro hist\u00f3rico (timeline, auditor\u00eda, cambios de stage)"
+    },
+    {
+      "id": "NFR2",
+      "description": "Toda mutaci\u00f3n sobre Contactos, Oportunidades y Cat\u00e1logo debe ser atribuible a un actor + timestamp"
+    },
+    {
+      "id": "NFR3",
+      "description": "La aplicaci\u00f3n debe ser containerizada con Docker para desarrollo y producci\u00f3n"
+    },
+    {
+      "id": "NFR4",
+      "description": "La API debe exponer documentaci\u00f3n Swagger/OpenAPI"
+    },
+    {
+      "id": "NFR5",
+      "description": "El backend debe seguir Clean Architecture con capas domain/application/infrastructure/interface"
+    },
+    {
+      "id": "NFR6",
+      "description": "El dominio no debe tener imports de framework ni de Prisma"
+    },
+    {
+      "id": "NFR7",
+      "description": "Las pruebas deben seguir Strict TDD (RED antes de GREEN)"
+    },
+    {
+      "id": "NFR8",
+      "description": "La asignaci\u00f3n round-robin debe usar row-locking (SELECT...FOR UPDATE) para evitar condiciones de carrera"
+    },
+    {
+      "id": "NFR9",
+      "description": "Los reportes deben usar materialized views actualizadas cada 5 minutos"
+    },
+    {
+      "id": "NFR10",
+      "description": "Las automatizaciones deben ejecutarse via BullMQ worker, no en handlers cron inline"
+    },
+    {
+      "id": "NFR11",
+      "description": "Los puertos de integraci\u00f3n (email, SMS, WhatsApp, pagos, LMS, storage) deben definirse como interfaces \u2014 v1 solo implementa adapters log/in-app/local-disk"
+    }
+  ],
+  "use_cases": [
+    {
+      "id": "UC1",
+      "name": "Registro de lead",
+      "actor": "Advisor",
+      "flow": "Advisor registra un nuevo contacto con datos personales + programa de inter\u00e9s. Si ya existe por documento o email, se crea una nueva Oportunidad sobre el Contacto existente. Si hay match fuzzy, se flag para revisi\u00f3n."
+    },
+    {
+      "id": "UC2",
+      "name": "Asignaci\u00f3n autom\u00e1tica",
+      "actor": "Sistema",
+      "flow": "Al crear una Oportunidad, el sistema asigna autom\u00e1ticamente un Advisor seg\u00fan el mapeo Programa\u2192Advisor, usando round-robin si hay m\u00faltiples asesores."
+    },
+    {
+      "id": "UC3",
+      "name": "Reasignaci\u00f3n manual",
+      "actor": "Supervisor/Admin/Director",
+      "flow": "Un supervisor puede reasignar una Oportunidad a otro Advisor. Queda registrado en auditor\u00eda."
+    },
+    {
+      "id": "UC4",
+      "name": "Avance de pipeline",
+      "actor": "Advisor",
+      "flow": "El advisor mueve una Oportunidad al siguiente stage del pipeline. El cambio se registra con timestamp en el timeline y en auditor\u00eda."
+    },
+    {
+      "id": "UC5",
+      "name": "Registro de actividad",
+      "actor": "Advisor",
+      "flow": "El advisor registra una llamada, email, reuni\u00f3n o nota en el timeline de una Oportunidad. No se puede editar ni eliminar."
+    },
+    {
+      "id": "UC6",
+      "name": "Inscripci\u00f3n",
+      "actor": "Advisor",
+      "flow": "El advisor marca una Oportunidad como inscrita (stage Enrolled). El sistema registra actor, timestamp y evidencia opcional."
+    },
+    {
+      "id": "UC7",
+      "name": "Configuraci\u00f3n de pipeline",
+      "actor": "Admin",
+      "flow": "El Admin renombra, reordena o desactiva stages no terminales del pipeline global."
+    },
+    {
+      "id": "UC8",
+      "name": "Visualizaci\u00f3n de dashboard",
+      "actor": "Director/Supervisor/Admin",
+      "flow": "El usuario ve el dashboard ejecutivo con funnel, conversi\u00f3n por programa/campa\u00f1a/ciudad, ranking de asesores y cumplimiento de metas."
+    },
+    {
+      "id": "UC9",
+      "name": "Creaci\u00f3n de campa\u00f1a",
+      "actor": "Admin/Marketing",
+      "flow": "El usuario crea una campa\u00f1a con nombre, costo, canal y fuente. Las Oportunidades pueden atribuirse a la campa\u00f1a."
+    },
+    {
+      "id": "UC10",
+      "name": "Gesti\u00f3n de documentos",
+      "actor": "Advisor",
+      "flow": "El advisor sube documentos a una Oportunidad clasificados por tipo. El sistema muestra indicador de documentos faltantes."
+    }
+  ],
+  "status": "draft"
+}

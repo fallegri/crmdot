@@ -1,0 +1,460 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String          @id @default(uuid())
+  email          String          @unique
+  passwordHash   String
+  firstName      String
+  lastName       String
+  role           RoleEnum
+  isActive       Boolean         @default(true)
+  twoFactorSecret String?
+  isTwoFactorEnabled Boolean     @default(false)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  sessions         Session[]
+  auditLogs        AuditLog[]
+  refreshTokens    RefreshToken[]
+  ownedOpportunities Opportunity[] @relation("OpportunityOwner")
+  advisorPrograms  AdvisorProgram[] @relation("AdvisorProgramLink")
+  calendarEvents   CalendarEvent[] @relation("CalendarEvents")
+  reminders        Reminder[] @relation("Reminders")
+  notifications    Notification[]
+}
+
+model Role {
+  id          String              @id @default(uuid())
+  name        String              @unique
+  description String?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  permissions RolePermission[]
+}
+
+enum RoleEnum {
+  ADMIN
+  DIRECTOR
+  SUPERVISOR
+  ADVISOR
+}
+
+model Permission {
+  id          String              @id @default(uuid())
+  module      String
+  action      String
+  description String?
+  createdAt   DateTime            @default(now())
+
+  roles       RolePermission[]
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  createdAt    DateTime  @default(now())
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model Session {
+  id        String    @id @default(uuid())
+  userId    String
+  token     String    @unique
+  ipAddress String?
+  userAgent String?
+  isRevoked Boolean   @default(false)
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+  revokedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  isRevoked Boolean  @default(false)
+  createdAt DateTime @default(now())
+  revokedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String?
+  diff      Json?
+  metadata  Json?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@index([actorId])
+  @@index([entity])
+  @@index([entityId])
+  @@index([action])
+  @@index([createdAt])
+}
+
+model Faculty {
+  id          String    @id @default(uuid())
+  name        String    @unique
+  code        String    @unique
+  description String?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  programs Program[]
+}
+
+model Program {
+  id            String       @id @default(uuid())
+  facultyId     String
+  name          String
+  code          String       @unique
+  description   String?
+  modality      Modality
+  duration      String?
+  price         Decimal?
+  currency      String       @default("ARS")
+  hasScholarship Boolean     @default(false)
+  scholarshipInfo String?
+  quota         Int?
+  isActive      Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  faculty Faculty @relation(fields: [facultyId], references: [id])
+  cohorts Cohort[]
+  opportunities Opportunity[]
+  advisorPrograms AdvisorProgram[]
+
+  @@index([facultyId])
+  @@index([modality])
+}
+
+enum Modality {
+  PRESENTIAL
+  ONLINE
+  HYBRID
+}
+
+model Cohort {
+  id            String    @id @default(uuid())
+  programId     String
+  name          String
+  code          String    @unique
+  startDate     DateTime?
+  endDate       DateTime?
+  enrollmentEnd DateTime?
+  quota         Int?
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  program Program @relation(fields: [programId], references: [id])
+  opportunities Opportunity[]
+
+  @@index([programId])
+  @@index([code])
+}
+
+model PipelineStage {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  displayOrder Int
+  isTerminal  Boolean  @default(false)
+  isActive    Boolean  @default(true)
+  color       String?
+  probability Float?   @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  opportunities Opportunity[]
+  stageTransitionsFrom StageTransition[] @relation("FromStage")
+  stageTransitionsTo StageTransition[] @relation("ToStage")
+}
+
+model Contact {
+  id              String    @id @default(uuid())
+  firstName       String
+  lastName        String
+  identityDocument String?  @unique
+  email           String?   @unique
+  phone           String?
+  alternativePhone String?
+  city            String?
+  province        String?
+  country         String?   @default("Argentina")
+  birthDate       DateTime?
+  gender          String?
+  notes           String?
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  opportunities Opportunity[]
+  potentialDuplicates DuplicateFlag[] @relation("ContactDuplicates")
+  flaggedAsDuplicate DuplicateFlag[] @relation("PotentialDuplicates")
+}
+
+model DuplicateFlag {
+  id            String   @id @default(uuid())
+  contactId     String
+  potentialDuplicateId String
+  reason        String
+  isResolved    Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  resolvedAt    DateTime?
+  resolvedById  String?
+
+  contact Contact @relation("ContactDuplicates", fields: [contactId], references: [id], onDelete: Cascade)
+  potentialDuplicate Contact @relation("PotentialDuplicates", fields: [potentialDuplicateId], references: [id], onDelete: Cascade)
+
+  @@index([contactId])
+  @@index([potentialDuplicateId])
+}
+
+enum OpportunitySource {
+  MANUAL
+  WEBSITE
+  REFERRAL
+  CAMPAIGN
+  SOCIAL_MEDIA
+  WHATSAPP
+  CALL_CENTER
+  OTHER
+}
+
+model Opportunity {
+  id              String            @id @default(uuid())
+  contactId       String
+  programId       String
+  cohortId        String?
+  pipelineStageId String
+  ownerId         String?
+  source          OpportunitySource @default(MANUAL)
+  campaignId      String?
+  channel         String?
+  isEnrolled      Boolean           @default(false)
+  enrolledAt      DateTime?
+  enrolledBy      String?
+  enrollmentNote  String?
+  notes           String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  contact         Contact           @relation(fields: [contactId], references: [id])
+  program         Program           @relation(fields: [programId], references: [id])
+  cohort          Cohort?           @relation(fields: [cohortId], references: [id])
+  pipelineStage   PipelineStage     @relation(fields: [pipelineStageId], references: [id])
+  owner           User?             @relation("OpportunityOwner", fields: [ownerId], references: [id])
+  campaign        Campaign?         @relation(fields: [campaignId], references: [id])
+
+  stageTransitions StageTransition[]
+  activities        ActivityEvent[]
+  calendarEvents    CalendarEvent[]
+  reminders         Reminder[]
+  documents         Document[]
+
+  @@index([contactId])
+  @@index([programId])
+  @@index([ownerId])
+  @@index([pipelineStageId])
+  @@index([source])
+}
+
+model StageTransition {
+  id              String   @id @default(uuid())
+  opportunityId   String
+  fromStageId     String?
+  toStageId       String
+  actorId         String?
+  note            String?
+  createdAt       DateTime @default(now())
+
+  opportunity Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  fromStage   PipelineStage? @relation("FromStage", fields: [fromStageId], references: [id])
+  toStage     PipelineStage @relation("ToStage", fields: [toStageId], references: [id])
+
+  @@index([opportunityId])
+  @@index([createdAt])
+}
+
+model AdvisorProgram {
+  id         String   @id @default(uuid())
+  advisorId  String
+  programId  String
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  advisor User @relation("AdvisorProgramLink", fields: [advisorId], references: [id], onDelete: Cascade)
+  program Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  @@unique([advisorId, programId])
+  @@index([programId])
+}
+
+model ActivityEvent {
+  id            String   @id @default(uuid())
+  opportunityId String
+  type          String
+  description   String
+  note          String?
+  actorId       String?
+  metadata      Json?
+  createdAt     DateTime @default(now())
+
+  opportunity Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+
+  @@index([opportunityId])
+  @@index([createdAt])
+}
+
+model CalendarEvent {
+  id            String    @id @default(uuid())
+  ownerId       String
+  title         String
+  description   String?
+  eventType     String    @default("OTHER")
+  startDate     DateTime
+  endDate       DateTime?
+  isAllDay      Boolean   @default(false)
+  opportunityId String?
+  color         String?
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  owner       User?       @relation("CalendarEvents", fields: [ownerId], references: [id])
+  opportunity Opportunity? @relation(fields: [opportunityId], references: [id])
+  reminders   Reminder[]
+
+  @@index([ownerId])
+  @@index([startDate])
+  @@index([opportunityId])
+}
+
+model Reminder {
+  id              String    @id @default(uuid())
+  ownerId         String
+  title           String
+  description     String?
+  remindAt        DateTime
+  isSent          Boolean   @default(false)
+  opportunityId   String?
+  calendarEventId String?
+  createdAt       DateTime  @default(now())
+
+  owner       User?           @relation("Reminders", fields: [ownerId], references: [id])
+  opportunity Opportunity?    @relation(fields: [opportunityId], references: [id])
+  calendarEvent CalendarEvent? @relation(fields: [calendarEventId], references: [id])
+
+  @@index([ownerId])
+  @@index([remindAt])
+}
+
+model AutomationRule {
+  id        String   @id @default(uuid())
+  name      String
+  trigger   String
+  config    Json
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  logs AutomationLog[]
+}
+
+model AutomationLog {
+  id        String   @id @default(uuid())
+  ruleId    String
+  trigger   String
+  action    String
+  entityId  String?
+  result    String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  rule AutomationRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+
+  @@index([ruleId])
+  @@index([createdAt])
+}
+
+model Campaign {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  channel     String?
+  source      String?
+  cost        Decimal? @default(0)
+  startDate   DateTime?
+  endDate     DateTime?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  opportunities Opportunity[]
+
+  @@index([channel])
+  @@index([source])
+}
+
+model Document {
+  id            String   @id @default(uuid())
+  name          String
+  type          String   @default("OTHER")
+  url           String
+  description   String?
+  opportunityId String
+  uploadedBy    String
+  uploadedAt    DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  opportunity Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+
+  @@index([opportunityId])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  message   String?
+  type      String   @default("SYSTEM")
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([userId, isRead])
+}

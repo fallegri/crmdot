@@ -1,0 +1,118 @@
+{
+  "component": "udi-crm",
+  "iteration": "v1.0-iter-1",
+  "created": "2026-07-20T11:34:01.117437",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Inicializar monorepo con pnpm + Turborepo",
+      "activity": "ACT-1",
+      "contract": {
+        "pre": "Node 22+, pnpm 11+ instalados",
+        "post": "Monorepo con apps/api, apps/web, packages/contracts, packages/config funcionando",
+        "invariant": "pnpm-workspace.yaml define los workspaces correctamente"
+      },
+      "gherkin": "Given un entorno con Node 22 y pnpm 11; When ejecuto pnpm install; Then todos los workspaces se instalan sin errores"
+    },
+    {
+      "id": "T2",
+      "title": "Configurar Prisma schema + Postgres",
+      "activity": "ACT-2",
+      "contract": {
+        "pre": "Monorepo inicializado",
+        "post": "Schema Prisma con modelos User, Role, Permission, AuditLog, Session migrado a Postgres",
+        "invariant": "Prisma generate produce tipos TypeScript"
+      },
+      "gherkin": "Given el schema Prisma definido; When ejecuto prisma migrate dev; Then la base de datos Postgres tiene todas las tablas"
+    },
+    {
+      "id": "T3",
+      "title": "Scaffold NestJS con Clean Architecture",
+      "activity": "ACT-3",
+      "contract": {
+        "pre": "Monorepo inicializado, Prisma configurado",
+        "post": "App NestJS con m\u00f3dulos identity y audit, capas domain/application/infrastructure/interface, Swagger en /api/docs",
+        "invariant": "Domain layer no importa de framework ni Prisma"
+      },
+      "gherkin": "Given la app NestJS scaffold; When GET /api/docs; Then devuelve Swagger UI"
+    },
+    {
+      "id": "T4",
+      "title": "Scaffold Next.js web",
+      "activity": "ACT-4",
+      "contract": {
+        "pre": "Monorepo inicializado",
+        "post": "App Next.js con layout base, tema, componentes de UI compartidos",
+        "invariant": "App compila sin errores"
+      },
+      "gherkin": "Given la app Next.js; When ejecuto npm run build; Then compila exitosamente"
+    },
+    {
+      "id": "T5",
+      "title": "Configurar Docker Compose",
+      "activity": "ACT-5",
+      "contract": {
+        "pre": "API y Web scaffold completados",
+        "post": "Dockerfiles multi-stage, docker-compose.yml con Postgres, Redis, API, Web funcionando",
+        "invariant": "docker compose up --build levanta todos los servicios"
+      },
+      "gherkin": "Given los Dockerfiles; When docker compose up --build; Then todos los contenedores est\u00e1n healthy"
+    },
+    {
+      "id": "T6",
+      "title": "Implementar JWT auth (register, login, refresh, logout)",
+      "activity": "ACT-7",
+      "contract": {
+        "pre": "M\u00f3dulo identity scaffold",
+        "post": "Endpoints POST /auth/register, /auth/login, /auth/refresh, /auth/logout funcionales con JWT + refresh tokens rotativos",
+        "invariant": "Refresh token se invalida al usarse (rotaci\u00f3n)"
+      },
+      "gherkin": "Given un usuario registrado; When POST /auth/login con credenciales v\u00e1lidas; Then devuelve accessToken + refreshToken"
+    },
+    {
+      "id": "T7",
+      "title": "Implementar password recovery y 2FA",
+      "activity": "ACT-7",
+      "contract": {
+        "pre": "JWT auth funcional",
+        "post": "POST /auth/forgot-password, /auth/reset-password, /auth/2fa/enable, /auth/2fa/verify funcionales",
+        "invariant": "2FA es opcional configurable por usuario"
+      },
+      "gherkin": "Given un usuario sin 2FA; When POST /auth/2fa/enable; Then devuelve QR code para TOTP"
+    },
+    {
+      "id": "T8",
+      "title": "Implementar RBAC con PermissionsGuard",
+      "activity": "ACT-8",
+      "contract": {
+        "pre": "Auth funcional",
+        "post": "Roles Admin/Director/Supervisor/Advisor, matriz de permisos (m\u00f3dulo, acci\u00f3n), PermissionsGuard, OwnershipScope",
+        "invariant": "PermissionsGuard deniega 403 si falta permiso"
+      },
+      "gherkin": "Given un Advisor sin permiso 'catalog.write'; When PATCH /catalog/programs/1; Then devuelve 403 Forbidden"
+    },
+    {
+      "id": "T9",
+      "title": "Implementar AuditLog",
+      "activity": "ACT-9",
+      "contract": {
+        "pre": "M\u00f3dulo audit scaffold",
+        "post": "AuditLogRepository insert-only, decorador @Audit(), registro de eventos de auth y denegaciones",
+        "invariant": "No existe m\u00e9todo update o delete en AuditLogRepository"
+      },
+      "gherkin": "Given un evento de login exitoso; When se consulta GET /audit/logs; Then el evento aparece con actor, timestamp y acci\u00f3n"
+    },
+    {
+      "id": "T10",
+      "title": "Escribir tests de auth, RBAC y audit",
+      "activity": "ACT-10",
+      "contract": {
+        "pre": "Auth, RBAC y Audit implementados",
+        "post": "Suite de tests unitarios y e2e cubriendo register, login, refresh, 2FA, RBAC, OwnershipScope, AuditLog",
+        "invariant": "Todos los tests pasan con cobertura > 80%"
+      },
+      "gherkin": "Given los tests implementados; When npm run test:e2e; Then todos pasan"
+    }
+  ],
+  "status": "draft"
+}
