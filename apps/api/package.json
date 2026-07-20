@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "nest start --watch",
+    "prebuild": "prisma generate --schema=prisma/schema.prisma",
     "build": "nest build",
     "start": "node dist/src/main",
     "start:prod": "node dist/src/main",
