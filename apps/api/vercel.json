@@ -4,8 +4,8 @@
   "installCommand": "pnpm install",
   "functions": {
     "api/index.ts": {
-      "runtime": "@vercel/node@5",
-      "maxDuration": 30
+      "maxDuration": 30,
+      "includeFiles": "dist/**"
     }
   }
 }
